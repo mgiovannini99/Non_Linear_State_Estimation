@@ -1,75 +1,56 @@
-# Nonlinear State Estimation and Sensor Fusion
+# Nonlinear State Estimation
 
-Academic project developed at the University of Pisa as part of the MSc in Robotics and Automation Engineering (2025).
+**MATLAB | Simulink | EKF | Particle Filter | RTS Smoother | Sensor Fusion**
 
-## Project Overview
+Academic project developed during my MSc in Robotics and Automation Engineering at the University of Pisa. The objective was to estimate the state of a nonlinear mechanical system using noisy, multi-rate sensor measurements and an uncertain dynamic model.
 
-This project investigates state estimation for a nonlinear mechanical system consisting of a cart moving along a horizontal rail, two attached rods and an additional mass. The objective is to reconstruct the full system state from noisy sensor measurements acquired at different sampling rates, in the presence of model parameter uncertainty.
+## System Modeling
 
-Three estimation techniques are implemented and evaluated in MATLAB and Simulink:
+A motor-driven cart moves along a horizontal rail and carries two rods with an additional mass. The nonlinear dynamics and sensor models were implemented and validated in Simulink. The estimated states are cart position, linear velocity, angular position and angular velocity.
 
-- **Extended Kalman Filter (EKF)**
-- **Particle Filter (PF)**
-- **Rauch–Tung–Striebel (RTS) smoother**
+<p align="center">
+  <img src="images/system-model.png" alt="Mechanical system and sensor measurements" width="500">
+</p>
 
-## System and Sensor Modeling
+| Sensor | Sampling period | Noise standard deviation |
+| --- | ---: | ---: |
+| LiDAR – rail-end distance | 70 ms | 20 mm |
+| LiDAR – mass position | 20 ms | 10 mm |
+| Encoder – wheel angular velocity | 10 ms | 0.06 rad/s |
 
-The four-dimensional state includes the cart position and velocity, the rod angle and its angular velocity. A nonlinear plant model is implemented in Simulink and validated against its expected dynamical behavior.
+Both filters run at 100 Hz, using only the sensor measurements available at each update.
 
-The measurement architecture combines two LiDAR distance measurements and a wheel encoder. Each sensor is modeled with its own sampling period and additive Gaussian measurement noise. The estimation model also accounts for imperfect knowledge of the additional mass and its position through the assumed model parameters and process uncertainty.
+## Estimation Methods and Results
 
-A Linear Quadratic Regulator (LQR), designed around the desired equilibrium, is used with simulated full-state feedback to generate representative forced trajectories. The resulting control input is treated as known by the estimators.
+### Extended Kalman Filter (EKF)
 
-## Estimation Methods
+Implemented discrete-time prediction, Jacobian-based covariance propagation, multi-rate measurement correction and Joseph-form covariance updates for numerical stability.
 
-### Extended Kalman Filter
+![EKF state estimates](images/ekf-set-2.png)
 
-- Discrete-time prediction using a simplified process model and covariance propagation through Jacobians.
-- Multi-rate measurement updates using only the sensor measurements available at each time step.
-- Innovation and Kalman gain computation.
-- Joseph-form covariance update for numerical stability.
-- Analysis of state estimates, innovations and confidence ellipses.
+### Particle Filter (PF)
 
-### Particle Filter
+Implemented Monte Carlo state prediction, likelihood-based weight updates, resampling and weighted state and covariance estimation.
 
-- Monte Carlo representation of the state distribution using weighted particles.
-- Stochastic prediction and likelihood-based measurement updates.
-- Weight normalization and resampling to address particle degeneracy, including effective sample size as a resampling criterion discussed in the project.
-- Small perturbations after resampling to preserve particle diversity.
-- Weighted state and covariance estimation.
+![Particle Filter state estimates](images/pf-set-2.png)
 
-### Rauch–Tung–Striebel Smoother
+*In the plots above, blue represents estimated states and red represents simulated true states for the same initial-condition scenario.*
 
-- Offline backward recursion based on the EKF prediction and correction history.
-- Refinement of state estimates and associated covariance using the complete measurement sequence.
-- Comparison of filtered and smoothed trajectories.
+![Evolution of particle distributions](images/particle-evolution.png)
 
-## Simulation and Results
+### Rauch–Tung–Striebel (RTS) Smoother
 
-The estimators are evaluated using two sets of initial conditions, including free oscillations and a forced trajectory toward the desired equilibrium.
+Implemented offline backward smoothing of the EKF estimates. In the reported simulations, the EKF provided more reliable angular velocity estimates than the Particle Filter, while RTS smoothing reduced some peaks in the EKF estimate.
 
-- Both EKF and PF reconstruct the system state in the simulated scenarios.
-- Cart position and velocity are generally estimated more accurately than the angular states, reflecting the available sensor information.
-- The EKF provides a more reliable angular-velocity estimate than the PF in the reported tests.
-- The RTS smoother produces smoother angular-velocity estimates and reduces some of the peaks observed in the EKF estimates. Overall differences are limited in the tested scenarios.
+<p align="center">
+  <img src="images/rts-angular-velocity.png" alt="Angular velocity comparison: EKF, RTS and simulated true state" width="650">
+</p>
 
-These results highlight the influence of sensor availability, model accuracy and process uncertainty on estimation performance. Validation is simulation-based; no physical experiments or general performance guarantees are claimed.
-
-## Tools and Skills
+## Technologies and Skills
 
 - MATLAB and Simulink
-- Nonlinear dynamical systems and state-space modeling
-- Multi-rate sensor fusion
+- Nonlinear system and sensor modeling
 - Bayesian state estimation and Monte Carlo methods
-- Extended Kalman filtering and particle filtering
-- Offline state smoothing
-- Covariance propagation and uncertainty analysis
-- LQR and numerical simulation
+- Multi-rate sensor fusion, covariance analysis and offline smoothing
 
-## Repository Scope
-
-This repository is a portfolio overview of the academic project. The original course materials, full report, MATLAB source files and Simulink models are not included.
-
-## Author
-
-Mattia Giovannini — MSc in Robotics and Automation Engineering, University of Pisa.
+*Simulation-based academic project, University of Pisa, January 2025. Figures extracted from the original project report; some labels are in Italian.*
